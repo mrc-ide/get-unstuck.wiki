@@ -2,8 +2,18 @@
 
 When C++ code fails inside something like VisualStudio or Xcode it tends to give you some clue as to what went wrong. On the other hand, when it fails within R it tends to crash spectacularly with no warning!
 
-There are a few ways to debug Rcpp code, but here is one very simple method that works on Mac (if someone could add equivalent instructions for PC that would be useful). First, open terminal and run the following lines:
+There are a few ways to debug Rcpp code, but here is one very simple method that works on Mac (if someone could add equivalent instructions for PC that would be very useful). First, open terminal and run the following lines:
 
+```
+R -d lldb
+run
+```
+
+This will run R from within terminal while also using a debugger. You can write any normal R commands here and it will be the same as if they were typed in ordinary R. Send the commands that originally caused R to crash. You should get a slightly more elegant crash with some more information about what went wrong. To get even more info use the command 
+
+`bt`
+
+to get a backtrace of where the issue came from. Although it's not quite as good as debugging in VisualStudio, it may provide some clues.
 
 
 # Demystify missing symbol error messages
