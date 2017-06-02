@@ -1,3 +1,11 @@
+# Debugging Rcpp code without mega crash
+
+When C++ code fails inside something like VisualStudio or Xcode it tends to give you some clue as to what went wrong. On the other hand, when it fails within R it tends to crash spectacularly with no warning!
+
+There are a few ways to debug Rcpp code, but here is one very simple method that works on Mac (if someone could add equivalent instructions for PC that would be useful). First, open terminal and run the following lines:
+
+
+
 # Demystify missing symbol error messages
 
 Sometimes you might get an error message that complains of a "Symbol not found" inside a function that *resembles* one of your functions, but the function name also contains a bunch of crazy letters. This is because C++ encodes functions into a low-level assembler name that uniquely identifies the function (remember that functions can be "overloaded" to do multiple things with the same function name, so this unique identifier is necessary). This process is called mangling, and in order to make sense of the error message we need to demangle it. This can be done by typing the command
