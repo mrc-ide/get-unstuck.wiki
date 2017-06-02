@@ -5,3 +5,20 @@ Sometimes you might get an error message that complains of a "Symbol not found" 
 `c++filt`
 
 followed by the mangled function name into the console, which will then return the demangled function name, giving you more of a clue as to where the bug lies.
+
+
+# Fail to compile due to missing ISO C++ standard
+
+Some commonly used C++ functions and methods may have been introduced fairly recently, for example, the `gamma_distribution` was only introduced in C++ 11. If any of these methods are used within Rcpp code then R must be using the correct version of C++, otherwise you will get an error like
+
+"This file requires compiler and library support for the upcoming ISO C++ standard"
+
+You can solve this problem in a couple of ways. If you only want to get the code working on your current machine you can force R to use a particular version of C++ by setting compiler flags:
+
+`Sys.setenv("PKG_CXXFLAGS"="-std=c++11")`
+
+If you are writing an Rcpp package and want to make sure the correct version of C++ is used on any machine that downloads it, you need to add the following to the DESCRIPTION file:
+
+`+SystemRequirements: C++11`
+
+Obviously this example is for C++ 11, but you can alter as needed.
