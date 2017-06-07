@@ -40,3 +40,48 @@ If you are writing an Rcpp package and want to make sure the correct version of 
 `+SystemRequirements: C++11`
 
 Obviously this example is for C++ 11, but you can alter as needed.
+
+
+# Streamlining program flow between R and C++
+
+There are many ways to pass values between R and C++ code, but one way that I found useful when starting out was to make use of Rcpp::List objects. These have the advantage of holding multiple data types and mapping to R lists in an intuitive way. For example, we could create an R function that passes a list of arguments to an Rcpp function like this:
+
+```
+# example R function
+myFunction <- function(a=5, b=1:10) {
+
+   # create argument list
+   argList <- list(a=a, b=b)
+
+   # call Rcpp function using argList as input
+   rawOutput <- myFunction_Rcpp(argList)
+
+   # do some post-processing of raw output
+   ret <- as.data.frame(rawOutput)
+
+   # return final output
+   return(ret)
+}
+```
+
+and on the C++ side of things we would have:
+
+```
+// example Rcpp function
+Rcpp::List myFunction_Rcpp(Rcpp::List argList) {
+   
+   // extract arguments from Rcpp list and recast in native C++ style
+   double a = Rcpp::as<double>(argList["a"]);
+   vector<double> b = Rcpp::as<vector<double> >(argList["b"]);
+
+   // (do something with these parameters)
+   vector<double> myOutput(a,b[0]);
+
+   // return output as Rcpp list
+   return Rcpp::List::create(Rcpp::Named("prevalence")=myOutput);
+}
+```
+
+Notice that both the input and output of the Rcpp function are Rcpp:Lists, but all the actual work inside the function is done using standard C++ types. Proficient C++ users may want to make use of other Rcpp methods like `Rcpp::NumericVector`, but for C++ beginners this method keeps things simple as C++ code can be ported over directly.
+
+
