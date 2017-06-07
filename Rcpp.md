@@ -82,6 +82,25 @@ Rcpp::List myFunction_Rcpp(Rcpp::List argList) {
 }
 ```
 
-Notice that both the input and output of the Rcpp function are Rcpp:Lists, but all the actual work inside the function is done using standard C++ types. Proficient C++ users may want to make use of other Rcpp methods like `Rcpp::NumericVector`, but for C++ beginners this method keeps things simple as C++ code can be ported over directly.
+Notice that both the input and output of the Rcpp function are Rcpp lists, but all the actual work inside the function is done using standard C++ types. Proficient C++ users may want to make use of other Rcpp methods like `Rcpp::NumericVector`, but for beginners this method keeps things simple as C++ code can be ported over directly without too much work.
 
 
+# Making Rcpp::List with more than 20 elements
+
+Short Rcpp lists can be created using following method:
+
+```
+return Rcpp::List::create(Rcpp::Named("prevalence")=prevalence_vector,
+                          Rcpp::Named("incidence")=incidence_vector);
+```
+
+However, this method is only meant as short-hand, and comes with the limitation that lists can only hold 20 elements. To make longer lists you need something more like the following:
+
+```
+Rcpp::List ret(21);
+for (int i=0; i<21; i++) {
+   ret[i] = Rcpp::wrap(myOutput[i]);
+}
+```
+
+The names of elements in this list can then be set separately using `ret.names() = myNames;`, where `myNames` is an `Rcpp::StringVector` with 21 elements.
