@@ -94,7 +94,7 @@ return Rcpp::List::create(Rcpp::Named("prevalence")=prevalence_vector,
                           Rcpp::Named("incidence")=incidence_vector);
 ```
 
-However, this method is only meant as short-hand, and comes with the limitation that lists can only hold 20 elements. To make longer lists you need something more like the following:
+However, this method is only meant as short-hand, and comes with the limitation that lists can only hold 20 elements. To make longer lists you need something more like this:
 
 ```
 Rcpp::List ret(21);
@@ -103,4 +103,4 @@ for (int i=0; i<21; i++) {
 }
 ```
 
-The names of elements in this list can then be set separately using `ret.names() = myNames;`, where `myNames` is an `Rcpp::StringVector` with 21 elements.
+The names of elements in this list can then be set separately using `ret.names() = myNames;`, where `myNames` is an `Rcpp::StringVector` with the same number of elements as `ret`.
