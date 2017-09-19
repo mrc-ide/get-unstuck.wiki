@@ -1,4 +1,13 @@
-# Debugging Rcpp code without mega crash
+# TOC
+
+1. [Debugging Rcpp code without mega crash](#debugging-rcpp-code-without-mega-crash)
+2. [Demystify missing symbol error messages](#demystify-missing-symbol-error-messages)
+3. [Fail to compile due to missing ISO C++ standard](#fail-to-compile-due-to-missing-iso-c-standard)
+4. [Streamlining program flow between R and C++](#streamlining-program-flow-between-r-and-c)
+5. [Making RcppList with more than 20 elements](#making-rcpplist-with-more-than-20-elements)
+6. [Including non boost packages within Rcpp](#including-non-boost-packages-within-rcpp)
+
+## Debugging Rcpp code without mega crash
 
 When C++ code fails inside something like VisualStudio or Xcode it tends to give you some clue as to what went wrong. On the other hand, when it fails within R it tends to crash spectacularly with no warning!
 
@@ -16,7 +25,7 @@ This will run R from within terminal while also using a debugger. You can write 
 to get a backtrace of where the issue came from. Although it's not quite as good as debugging in VisualStudio, it may provide some clues.
 
 
-# Demystify missing symbol error messages
+## Demystify missing symbol error messages
 
 Sometimes you might get an error message that complains of a "Symbol not found" inside a function that *resembles* one of your functions, but the function name also contains a bunch of crazy letters. This is because C++ encodes functions into a low-level assembler name that uniquely identifies the function (remember that functions can be "overloaded" to do multiple things with the same function name, so this unique identifier is necessary). This process is called mangling, and in order to make sense of the error message we need to demangle it. This can be done by typing the command
 
@@ -25,7 +34,7 @@ Sometimes you might get an error message that complains of a "Symbol not found" 
 followed by the mangled function name into the console, which will then return the demangled function name, giving you more of a clue as to where the bug lies.
 
 
-# Fail to compile due to missing ISO C++ standard
+## Fail to compile due to missing ISO C++ standard
 
 Some commonly used C++ functions and methods may have been introduced fairly recently, for example, the `gamma_distribution` was only introduced in C++ 11. If any of these methods are used within Rcpp code then R must be using the correct version of C++, otherwise you will get an error like
 
@@ -42,7 +51,7 @@ If you are writing an Rcpp package and want to make sure the correct version of 
 Obviously this example is for C++ 11, but you can alter as needed.
 
 
-# Streamlining program flow between R and C++
+## Streamlining program flow between R and C++
 
 There are many ways to pass values between R and C++ code, but one way that I found useful when starting out was to make use of Rcpp::List objects. These have the advantage of holding multiple data types and mapping to R lists in an intuitive way. For example, we could create an R function that passes a list of arguments to an Rcpp function like this:
 
@@ -85,7 +94,7 @@ Rcpp::List myFunction_Rcpp(Rcpp::List argList) {
 Notice that both the input and output of the Rcpp function are Rcpp lists, but all the actual work inside the function is done using standard C++ types. Proficient C++ users may want to make use of other Rcpp methods like `Rcpp::NumericVector`, but for beginners this method keeps things simple as C++ code can be ported over directly without too much work.
 
 
-# Making Rcpp::List with more than 20 elements
+## Making Rcpp::List with more than 20 elements
 
 Short Rcpp lists can be created using following method:
 
@@ -104,3 +113,52 @@ for (int i=0; i<21; i++) {
 ```
 
 The names of elements in this list can then be set separately using `ret.names() = myNames;`, where `myNames` is an `Rcpp::StringVector` with the same number of elements as `ret`.
+
+## Including non boost packages within Rcpp
+
+The *BH* package contains a number of boost headers that allow a degree of boost functionality to be used within Rcpp. This can be simply done by including BH within ```LinkingTo:``` in your package DESCRIPTION and then including the necessary header where appropriate along with `[[Rcpp::depends(BH)]] ` before the function using boost. For example (example from Dirk on [StackOverflow](https://stackoverflow.com/questions/16131462/how-to-use-boost-library-in-c-with-rcpp)):
+
+```
+#include <Rcpp.h>
+#include <boost/math/common_factor.hpp>  // included in BH  
+
+// [[Rcpp::depends(BH)]]    
+
+using namespace Rcpp;
+
+// [[Rcpp::export]]   
+int computeGCD(int a, int b) {
+  return boost::math::gcd(a, b);
+}
+```
+
+However, if you want functionality not provided by BH, e.g. float_sort, then you need to include the files within your *inst* directory of your package. So to include float_sort your *inst* directory should now look like (the unnecessary nested directories matches how it appears within boost and this header references require this lay out):
+
+```
+inst
++--include
+|  +--boost
+|     +--static_assert.hpp
+|     +--sort
+|        +--spreadsort
+|           +--float_sort.hpp
+|           +--detail
+|              +--constants.hpp
+|              +--float_sort.hpp
+| ---
+```
+
+Then you need to add the following to your src/Makevars file:
+
+`PKG_CPPFLAGS = -I"../inst/include/"`
+
+Now just include the necessary headers within your header files, e.g.:
+
+```
+// [[Rcpp::depends(BH)]]
+#include <boost/sort/spreadsort/float_sort.hpp>
+```
+
+And now you can use the float_sort function as needed, for example to sort the first 100 elements:
+
+``` boost::sort::spreadsort::float_sort(my_vector.begin(), my_vector.begin() + first_100_to_sort); ```
