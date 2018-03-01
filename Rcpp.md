@@ -165,5 +165,8 @@ And now you can use the float_sort function as needed, for example to sort the f
 ``` boost::sort::spreadsort::float_sort(my_vector.begin(), my_vector.begin() + first_100_to_sort); ```
 
 ## R crashes every other time package loaded
-foo
+
+I've hit the situation before where R crashes every _other_ time that an Rcpp package is loaded. I'm not sure what causes this, but one solution that seems to work is to delete all compiled files (those ending in .o and .so on a Mac) along with the automatically generated RcppExports.cpp file. The reload the package, which will re-create all these files, and hopefully the problem should be gone.
+
+
 
