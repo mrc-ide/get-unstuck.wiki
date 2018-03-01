@@ -6,6 +6,7 @@
 4. [Streamlining program flow between R and C++](#streamlining-program-flow-between-r-and-c)
 5. [Making RcppList with more than 20 elements](#making-rcpplist-with-more-than-20-elements)
 6. [Including non boost packages within Rcpp](#including-non-boost-packages-within-rcpp)
+7. [R crashes every other time package loaded](#r-crashes-every-other-time-package-loaded)
 
 ## Debugging Rcpp code without mega crash
 
@@ -162,3 +163,7 @@ Now just include the necessary headers within your header files, e.g.:
 And now you can use the float_sort function as needed, for example to sort the first 100 elements:
 
 ``` boost::sort::spreadsort::float_sort(my_vector.begin(), my_vector.begin() + first_100_to_sort); ```
+
+## R crashes every other time package loaded
+foo
+
